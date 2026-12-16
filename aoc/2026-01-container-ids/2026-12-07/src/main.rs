@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::env;
 use std::fs;
 use std::process;
@@ -21,7 +22,30 @@ fn main() {
     println!("{}", result);
 }
 
-fn challenge(_input: Vec<&str>) -> i32 {
+fn challenge(input: Vec<&str>) -> i32 {
     // Implement the challenge logic here
-    0
+    let input_as_ints = input
+        .iter()
+        .map(|s| s.parse::<i32>().unwrap_or(0))
+        .collect::<Vec<i32>>();
+    let ranked: HashMap<String, i32> = rank_occurances_of_chars(input_as_ints);
+
+    let mut total = 1;
+
+    // Get first 3 most frequent characters
+    let mut ranked_vec = ranked.iter().collect::<Vec<(&String, &i32)>>();
+    ranked_vec.sort_by(|a, b| b.1.cmp(a.1));
+    for (value, count) in ranked_vec.iter().rev().take(3) {
+        println!("{}: {}", value, count);
+        total *= value.parse::<i32>().unwrap_or(1);
+    }
+    total
+}
+
+fn rank_occurances_of_chars(input: Vec<i32>) -> HashMap<String, i32> {
+    let mut counts = HashMap::new();
+    for item in input {
+        *counts.entry(item.to_string()).or_insert(0) += 1;
+    }
+    counts
 }
